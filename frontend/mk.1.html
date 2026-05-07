@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flexible Course Timetable</title>
+    <link rel="stylesheet" href="style(vers1.2).css">
+</head>
+<body>
+<div class="official-border">
+
+    <div style="text-align:center; margin-bottom: 20px;">
+        <img src="https://amity.edu/images/amity-logo.png" alt="Amity University Logo" style="height: 80px;">
+    </div>
+
+    <div class="outline">
+        <h1>Flexible Course-Slot Timetable</h1>
+        <p>This timetable allows you to assign courses to different time slots throughout the week. Select a course, Theory slot, Lab slot, Course code and Professor then click "Add to Timetable" to schedule it.</p>
+        <form class="course-form" onsubmit="addToTimetable(event)">
+            <label for="slot">Course Type:</label>
+            <select id="slot">
+                <option value="">-- Select Slot --</option>
+                <option value="Theory">Theory</option>
+                <option value="Lab">Lab</option>
+                <option value="Theory+Lab">Theory+Lab</option>
+            </select>
+
+            <label for="course">Course:</label>
+            <select id="course">
+                <option value="">-- Select Course --</option>
+            </select>
+
+            <label for="course-code">Course Code:</label>
+            <input type="text" id="course-code" readonly placeholder="Course code will appear here">
+
+            <label for="faculty">Faculty:</label>
+            <select id="faculty">
+                <option value="">-- Select Faculty --</option>
+            </select>
+
+            <label for="slot-session">Session:</label>
+            <select id="slot-session">
+                <option value="">-- Select Session --</option>
+                <option value="Morning slot">Morning slot</option>
+                <option value="Evening slot">Evening slot</option>
+            </select>
+
+            <label for="theory-slot">Theory Slot:</label>
+            <select id="theory-slot" style="display:none;">
+                <option value="">-- Select Theory Slot --</option>
+            </select>
+
+            <label for="lab-slot">Lab Slot:</label>
+            <select id="lab-slot" style="display:none;">
+                <option value="">-- Select Lab Slot --</option>
+            </select>
+                
+
+            <button type="submit" id="add-to-timetable-btn">Add to Timetable</button>
+            <button type="button" onclick="autoGenerateFrontend()">Smart Auto Generate</button>
+            <button type="button" onclick="autoGenerate()">Server Auto Generate Timetable</button>
+            <button type="button" onclick="clearTimetable()">Clear Timetable</button>
+            <button type="button" onclick="clearDatabase()">Clear Database</button>
+            <div id="loading" style="display:none;">Generating timetable...</div>
+        </form>
+    </div>
+
+    <h2>Weekly Timetable</h2>
+    <table id="timetable">
+        <thead>
+            <tr>
+                <th>Theory Hours</th>
+                <th>9:00 AM - 9:50 AM</th>
+                <th>9:55 AM - 10:45 AM</th>
+                <th>10:50 AM - 11:40 AM</th>
+                <th>11:45 AM - 12:35 PM</th>
+                <th rowspan="2">12:35 PM - 1:15 PM</th>
+                <th>1:15 PM - 2:05 PM</th>
+                <th>2:10 PM - 3:00 PM</th>
+                <th>3:05 PM - 3:55 PM</th>
+                <th>4:00 PM - 4:50 PM</th>
+            </tr>
+            <tr>
+                <th>Lab Hours</th>
+                <th colspan="2">9:00 AM - 10:40 AM</th>
+                <th colspan="2">10:50 AM - 12:30 PM</th>
+                <th colspan="2">1:15 PM - 2:55 PM</th>
+                <th colspan="2">3:05 PM - 4:45 PM</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th rowspan="2" class="day-header">MON</th>
+                <td>A1</td>
+                <td>F1</td>
+                <td>D1</td>
+                <td>TC1</td>
+                <td rowspan="10" class="lunch-cell">LUNCH</td>
+                <td>A2</td>
+                <td>F2</td>
+                <td>D2</td>
+                <td>TC2</td>
+            </tr>
+            <tr> 
+                <td colspan="2">L1+L2</td> 
+                <td colspan="2">L3+L4</td> 
+                <td colspan="2">L21+L22</td> 
+                <td colspan="2">L23+L24</td> 
+            </tr>
+            <tr>
+                <th rowspan="2" class="day-header">TUE</th>
+                <td>B1</td>
+                <td>G1</td>
+                <td>E1</td>
+                <td>TA1</td>
+                <td>B2</td>
+                <td>G2</td>
+                <td>E2</td>
+                <td>TA2</td>
+            </tr>
+            <tr> 
+                <td colspan="2">L5+L6</td> 
+                <td colspan="2">L7+L8</td> 
+                <td colspan="2">L25+L26</td> 
+                <td colspan="2">L27+L28</td>
+            </tr>
+            <tr>
+                <th rowspan="2" class="day-header">WED</th>
+                <td>C1</td>
+                <td>A1</td>
+                <td>F1</td>
+                <td>B1</td>
+                <td>C2</td>
+                <td>A2</td>
+                <td>F2</td>
+                <td>B2</td>
+            </tr>
+            <tr>
+                <td colspan="2">L9+L10</td> 
+                <td colspan="2">L11+L12</td> 
+                <td colspan="2">L29+L30</td> 
+                <td colspan="2">L31+L32</td>
+
+            </tr>
+            <tr>
+                <th rowspan="2" class="day-header">THU</th>
+                <td>D1</td>
+                <td>B1</td>
+                <td>G1</td>
+                <td>C1</td>
+                <td>D2</td>
+                <td>B2</td>
+                <td>G2</td>
+                <td>C2</td>
+            </tr>
+            <tr>
+                <td colspan="2">L13+L14</td> 
+                <td colspan="2">L15+L16</td> 
+                <td colspan="2">L33+L34</td> 
+                <td colspan="2">L25+L36</td>
+
+            </tr>
+            <tr>
+                <th rowspan="2" class="day-header">FRI</th>
+                <td>E1</td>
+                <td>C1</td>
+                <td>A1</td>
+                <td>TB1</td>
+                <td>E2</td>
+                <td>C2</td>
+                <td>A2</td>
+                <td>TB2</td>
+            </tr>
+            <tr> 
+                <td colspan="2">L17+L18</td> 
+                <td colspan="2">L19+L20</td> 
+                <td colspan="2">L37+L38</td> 
+                <td colspan="2">L39+L40</td>
+            </tr>  
+           </div>
+        </tbody>
+    </table>
+
+    <div class="faculty-list-section outline">
+        <h2>Faculty List</h2>
+        <div class="faculty-list-filter">
+            <label for="courseFilter">Course:</label>
+            <select id="courseFilter">
+                <option value="">-- Select Subject --</option>
+            </select>
+
+            <label for="faculty-name">Faculty Name:</label>
+            <select id="faculty-name">
+                <option value="">-- Select Faculty --</option>
+            </select> 
+            
+             <button type="button" class="btn-faculty" onclick="addFaculty()">Add Faculty</button>
+        </div>
+
+        <table id="facultyTable">
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Faculty Name</th>
+                    <th>Course</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div> 
+ <p>Click the button to print the current page.</p>
+   <button onclick="window.print()">Print My Timetable</button>
+
+</div> 
+
+<script>
+let slotsData = [];
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    console.log("JS LOADED ✅");
+
+    const courseTypeSelect = document.getElementById("slot");
+    const courseSelect = document.getElementById("course");
+    const facultySelect = document.getElementById("faculty");
+    const theorySlotSelect = document.getElementById("theory-slot");
+    const labSlotSelect = document.getElementById("lab-slot");
+    const courseCodeInput = document.getElementById("course-code");
+
+    // =========================
+    // LOAD COURSES
+    // =========================
+    fetch("http://localhost:3000/courses")
+    .then(res => res.json())
+    .then(data => {
+        courseSelect.innerHTML = '<option value="">-- Select Course --</option>';
+
+        data.forEach(course => {
+            const option = document.createElement("option");
+            option.value = course.course_id;
+            option.textContent = course.course_name;
+            option.dataset.code = course.course_code;
+
+            courseSelect.appendChild(option);
+        });
+    });
+
+    // =========================
+    // COURSE CODE AUTO FILL
+    // =========================
+    courseSelect.addEventListener("change", () => {
+        const selected = courseSelect.options[courseSelect.selectedIndex];
+        courseCodeInput.value = selected.dataset.code || "";
+    });
+
+    // =========================
+    // LOAD FACULTY
+    // =========================
+    fetch("http://localhost:3000/faculty")
+    .then(res => res.json())
+    .then(data => {
+        facultySelect.innerHTML = '<option value="">-- Select Faculty --</option>';
+
+        data.forEach(fac => {
+            const option = document.createElement("option");
+            option.value = fac.faculty_id;
+            option.textContent = fac.faculty_name;
+            facultySelect.appendChild(option);
+        });
+    });
+
+    // =========================
+    // LOAD SLOTS
+    // =========================
+    fetch("http://localhost:3000/slots")
+    .then(res => res.json())
+    .then(data => {
+        slotsData = data;
+
+        theorySlotSelect.innerHTML = '<option value="">-- Select Theory Slot --</option>';
+        labSlotSelect.innerHTML = '<option value="">-- Select Lab Slot --</option>';
+
+        data.forEach(slot => {
+            const option = document.createElement("option");
+            option.value = slot.slot_name;
+            option.textContent = slot.slot_name;
+
+            if (slot.slot_type === "Theory") {
+                theorySlotSelect.appendChild(option);
+            } else {
+                labSlotSelect.appendChild(option);
+            }
+        });
+    });
+
+    // =========================
+    // SHOW / HIDE SLOT DROPDOWN
+    // =========================
+    courseTypeSelect.addEventListener("change", () => {
+        const type = courseTypeSelect.value;
+
+        theorySlotSelect.style.display = "none";
+        labSlotSelect.style.display = "none";
+
+        if (type === "Theory") {
+            theorySlotSelect.style.display = "block";
+        } 
+        else if (type === "Lab") {
+            labSlotSelect.style.display = "block";
+        } 
+        else if (type === "Theory+Lab") {
+            theorySlotSelect.style.display = "block";
+            labSlotSelect.style.display = "block";
+        }
+    });
+
+    // =========================
+    // LOAD TIMETABLE INTO UI
+    // =========================
+    loadTimetable();
+});
+
+
+// =========================
+// ADD TO TIMETABLE
+// =========================
+function addToTimetable(event) {
+    event.preventDefault();
+
+    const course_id = document.getElementById("course").value;
+    const faculty_id = document.getElementById("faculty").value;
+    const theorySlot = document.getElementById("theory-slot").value;
+    const labSlot = document.getElementById("lab-slot").value;
+
+    if (!course_id || !faculty_id) {
+        alert("Select course and faculty!");
+        return;
+    }
+
+    let selectedSlotName = theorySlot || labSlot;
+
+    const selectedSlot = slotsData.find(
+        slot => slot.slot_name === selectedSlotName
+    );
+
+    if (!selectedSlot) {
+        alert("Slot not found!");
+        return;
+    }
+
+    const slot_id = selectedSlot.slot_id;
+
+    fetch("http://localhost:3000/add-timetable", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            course_id,
+            faculty_id,
+            slot_id,
+            day: "MON"
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert("Added successfully ✅");
+        loadTimetable(); // ✅ instantly update UI
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error adding timetable");
+    });
+}
+
+
+// =========================
+// LOAD TIMETABLE FUNCTION
+// =========================
+function loadTimetable() {
+
+    fetch("http://localhost:3000/timetable")
+    .then(res => res.json())
+    .then(data => {
+
+        // clear old UI
+        document.querySelectorAll("td").forEach(cell => {
+            if (cell.classList.contains("occupied-slot")) {
+                cell.innerHTML = "";
+                cell.classList.remove("occupied-slot");
+            }
+        });
+
+        data.forEach(entry => {
+
+            const slotName = entry.slot_name;
+
+            document.querySelectorAll("td").forEach(cell => {
+                if (cell.textContent.trim() === slotName) {
+
+                    cell.innerHTML = `
+                        <div>${entry.course_name}</div>
+                        <div>${entry.faculty_name}</div>
+                        <div>(${entry.course_id})</div>
+                    `;
+
+                    cell.classList.add("occupied-slot");
+                }
+            });
+
+        });
+
+    })
+    .catch(err => console.error("Timetable error:", err));
+}
+
+
+// =========================
+// AUTO GENERATE (BACKEND)
+// =========================
+function autoGenerate() {
+    fetch("http://localhost:3000/auto-generate", {
+        method: "POST"
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+        loadTimetable();
+    });
+}
+
+
+// =========================
+// CLEAR DATABASE
+// =========================
+function clearDatabase() {
+    fetch("http://localhost:3000/clear-timetable", {
+        method: "DELETE"
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+        loadTimetable();
+    });
+}
+
+
+// =========================
+// CLEAR UI ONLY
+// =========================
+function clearTimetable() {
+    document.querySelectorAll(".occupied-slot").forEach(cell => {
+        cell.innerHTML = "";
+        cell.classList.remove("occupied-slot");
+    });
+
+    alert("UI cleared!");
+}
+</script>
+</body>
+</html>

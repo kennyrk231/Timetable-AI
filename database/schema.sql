@@ -1,0 +1,1 @@
+ALTER TABLE timetable ADD UNIQUE(slot_id, day);
